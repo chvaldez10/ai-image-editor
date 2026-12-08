@@ -1,16 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-export const useParallax = () => {
-  const [scrollY, setScrollY] = useState(0);
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-  return scrollY;
-};
+function subscribe(onChange: () => void) {
+  const preference = window.matchMedia(reducedMotionQuery);
+
+  window.addEventListener("scroll", onChange, { passive: true });
+  preference.addEventListener("change", onChange);
+
+  return () => {
+    window.removeEventListener("scroll", onChange);
+    preference.removeEventListener("change", onChange);
+  };
+}
+
+function getScrollSnapshot() {
+  return window.matchMedia(reducedMotionQuery).matches ? 0 : window.scrollY;
+}
+
+function getServerSnapshot() {
+  return 0;
+}
+
+export function useParallax() {
+  return useSyncExternalStore(subscribe, getScrollSnapshot, getServerSnapshot);
+}

@@ -1,60 +1,45 @@
 # AI Image Generator
 
-This is a small Next.js App Router app using React, strict TypeScript, pnpm,
-Tailwind CSS, and shadcn/ui.
+Next.js App Router, React, strict TypeScript, pnpm, Tailwind, and shadcn/ui.
+Clerk handles sign-in. Convex handles backend data. The current Convex client
+uses `ConvexProvider`, so verify Clerk identity reaches the backend before
+building on it.
 
-## Where to work
+## Working in this repo
 
-- `src/app` owns routes, layouts, and global design tokens.
-- `src/components/ui` contains reusable primitives. Check the existing
-  components and tokens before adding new ones.
-- `src/components`, `src/hooks`, and `src/lib` hold shared UI, hooks, and
-  utilities. Keep feature-specific code with its owner.
+- Inspect the working tree and read affected code before editing. Build on
+  in-progress work and ask only when edits conflict or intent materially affects
+  the result. Keep existing behavior, controls, and links unless the task changes them.
+- Keep routes and tokens in `src/app`, reusable primitives in `src/components/ui`,
+  and backend operations in `convex/`. Reuse existing code and stable framework
+  APIs before adding a helper or dependency. Prefer Server Components and use
+  client boundaries for state, events, and browser APIs.
+- Validate external input and keep secrets server-side. Derive caller identity
+  from trusted server auth and enforce ownership at the protected operation.
+- For UI changes, follow the existing tokens and primitives. Check visible focus,
+  keyboard interaction, narrow layouts, and affected links and controls.
+- Use pnpm and update its lockfile when dependencies change. Follow the managed
+  Next.js and Convex guidance below. Consult version-matched vendor docs when
+  installed docs or types leave an API unclear.
 
-## Engineering rules
+## Review and verification
 
-- Keep changes scoped to the current request. Treat tutorial snippets and
-  planned features as context until the user asks to implement them.
-- Check the working tree and read the latest version of each file before
-  editing. Build on the user's in-progress changes. Ask for direction if the
-  edits conflict.
-- Prefer Server Components and native framework features. Use Client Components
-  at boundaries that need state, event handlers, or browser APIs.
-- Keep changes focused and readable. Inspect existing implementations before
-  creating a helper or dependency. Clean up temporary code and unused imports
-  introduced by your changes.
-- For fixes, improvements, and other edits, preserve existing code and edit it
-  in place where possible. Keep existing links, controls, content, and unfinished
-  work. Ask before removing existing code or functionality unless the user has
-  already authorized the removal.
-- Use strict types and validate untrusted input. Keep secrets server-side and
-  enforce authorization at the operation that reads or writes protected data.
-- Use accessible primitives and semantic tokens. Check keyboard interaction,
-  visible focus, and narrow layouts on the routes you change.
-- Use pnpm and include the lockfile when dependencies change. Verify version-sensitive
-  APIs against installed Next.js docs or the relevant official vendor docs.
-
-## Verification
-
-- `pnpm dev` runs the development server.
-- `pnpm lint` runs ESLint.
-- `pnpm exec next typegen` followed by `pnpm exec tsc --noEmit` checks types.
-- `pnpm build` checks the production build.
-- Review the diff for unintended removals before handing off.
-- After visual changes, verify existing controls keep their labels,
-  destinations, and visibility rules. Check relevant viewport widths,
-  including links whose target sections are still being built.
-- Run the checks affected by your patch and verify changed user flows in a
-  browser. Record the checks that ran and any coverage gaps in the handoff.
-
-## Agent tools
-
-- Use `$verify-image-generator` for the repository's verification workflow.
-- For independent review requested by the user, use
-  `image_generator_reviewer` and give it the intended behavior and diff scope.
-- Use the OpenAI Docs MCP server for current Codex guidance.
-- Read [engineering notes](docs/engineering-notes.md) before revisiting a
-  recorded decision. Add a note when a verified finding will help a future task.
+- Keep routine work direct. For substantial design decisions, compare the
+  simplest viable options first. For high-risk or requested independent review,
+  give `image_generator_reviewer` the intended behavior and a bounded diff.
+  Use the main agent or a separate validator for checks against acceptance
+  criteria. Give reviewers and validators distinct assignments.
+- Use `$verify-image-generator` for the checks affected by the change. Inspect
+  the final diff and report observed outcomes and any unverified behavior.
+- For backend changes, use the relevant Convex skill and read the
+  [Convex tooling notes](docs/engineering-notes.md#agent-tooling). Keep Clerk
+  unless the task changes providers. Use local fixtures or an authorized
+  development deployment for validation. Confirm the target before deployment
+  commands and obtain explicit authorization for production changes or
+  protected production data access.
+- Read [engineering notes](docs/engineering-notes.md) when revisiting a decision.
+  Record verified findings future work depends on. For Codex questions, use
+  OpenAI Docs MCP or official documentation if the server is unavailable.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

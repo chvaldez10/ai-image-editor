@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+
+const { execFileSync } = require("node:child_process");
+
+async function checkStagedFiles() {
+  execFileSync("git", ["diff", "--cached", "--check"], { stdio: "inherit" });
+
+  const paths = execFileSync(
+    "git",
+    ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--"],
+    { encoding: "utf8" },
+  )
+    .split("\0")
+    .filter((file) => /\.(?:[cm]?[jt]s|[jt]sx)$/.test(file));
+
+  if (paths.length === 0) return;
+
+  const { ESLint } = require("eslint");
+  const eslint = new ESLint();
+  const results = [];
+
+  for (const file of paths) {
+    const stagedSource = execFileSync("git", ["cat-file", "blob", ":" + file], {
+      encoding: "utf8",
+    });
+    results.push(...await eslint.lintText(stagedSource, { filePath: file }));
+  }
+
+  const formatter = await eslint.loadFormatter("stylish");
+  const output = await formatter.format(results);
+  if (output) process.stdout.write(output);
+  if (results.some((result) => result.errorCount > 0)) process.exitCode = 1;
+}
+
+checkStagedFiles().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

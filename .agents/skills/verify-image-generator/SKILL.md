@@ -1,14 +1,26 @@
 ---
 name: verify-image-generator
-description: Verify an AI Image Generator patch before handoff or diagnose a failing repository check. Use for code, route, dependency, or build changes that need evidence.
+description: Verify an AI Image Generator patch or diagnose a failed repository check. Use after application, authorization, dependency, or CI changes and for explicit verification requests.
 ---
 
 # Verify AI Image Generator
 
-Read the root `AGENTS.md` and inspect the intended change and diff.
+Review the diff and match checks to its scope. See the commands under
+[Quality checks](../../../README.md#quality-checks). Generate Next.js route
+types before TypeScript. Run the production build for changes that can affect
+the build. Distinguish an Inter font download failure from a compile error.
 
-1. Run `pnpm lint` and `pnpm exec next typegen`. Run `pnpm exec tsc --noEmit` after type generation completes. Type generation gives fresh checkouts the route types used by the App Router.
-2. Run `pnpm build` for code changes that affect the application or its build. The existing Inter font loader downloads the font during a production build. If that fetch fails, distinguish the network failure from an application build error.
-3. For a UI change, open the affected route in a browser. Check the changed interaction and verify keyboard focus or narrow layouts where relevant. Consult `docs/engineering-notes.md` for landing-page animation checks.
-4. For an authorization change, exercise the protected operation directly with and without a permitted identity. Use local fixtures or a development environment authorized by the user.
-5. Report the observed result of each relevant check and any remaining gap. For a failure, give the first actionable error and the command that produced it.
+- UI or routes. Start Next.js with `pnpm dev:next` for a local browser check.
+  Exercise the changed flow and affected controls. Check keyboard access,
+  visible focus and narrow layout where relevant. Use the
+  [animation notes](../../../docs/engineering-notes.md#landing-page-animation--2026-12-08)
+  if scroll motion is involved.
+- Authorization. Exercise the protected operation with the authorized identity,
+  another authenticated identity, and no identity. Use local fixtures or an
+  authorized development deployment.
+- CI or dependencies. Use the patch's lockfile with `--frozen-lockfile` when
+  installing dependencies. For environment-sensitive builds, use a copy without
+  `.env.local` or inherited service credentials.
+
+Report which commands and interactions actually ran. For each failure or
+skipped check, give the first actionable error or the concrete coverage gap.

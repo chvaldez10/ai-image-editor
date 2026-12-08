@@ -6,28 +6,34 @@ Use Node.js 24 and the pnpm version declared in `package.json`.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm dev:next
 ```
 
 Open [localhost:3000](http://localhost:3000). The App Router entry point is
-`src/app/page.tsx`.
+`src/app/page.tsx`. For a browser session with Clerk, put your development
+`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in the ignored
+`.env.local` file. Keep the secret key server-side. Set
+`NEXT_PUBLIC_CONVEX_URL` if the flow needs a Convex deployment. Use `pnpm dev`
+when you intend to start both Next.js and the Convex development workflow.
+[Clerk environment variables](https://clerk.com/docs/guides/development/clerk-environment-variables)
 
 ## Working with Codex
 
-- Open a Codex chat in the repository. [AGENTS.md](AGENTS.md) gives agents the
-  project context and commands.
-- Run `$verify-image-generator` on a patch to follow the
-  [verification workflow](.agents/skills/verify-image-generator/SKILL.md).
-- For an independent pass, ask Codex to delegate the diff to
-  [image_generator_reviewer](.codex/agents/image-generator-reviewer.toml).
-  Give it the intended behavior and paths to review, then verify its findings
-  in the main chat.
-- The project config provides the read-only OpenAI Docs MCP server for
-  Codex documentation. Codex loads project config in trusted repositories.
-  From the repo root, run `codex mcp list` to check discovery.
-- Keep decisions and useful lessons in [engineering notes](docs/engineering-notes.md).
+Open a new chat in the trusted repository. [AGENTS.md](AGENTS.md) carries the
+project rules and [engineering notes](docs/engineering-notes.md) hold durable
+decisions. Run `$verify-image-generator` for the
+[verification workflow](.agents/skills/verify-image-generator/SKILL.md).
+Use the [custom reviewer](.codex/agents/image-generator-reviewer.toml) for a
+bounded independent diff review. The main chat owns fixes and evidence. If
+the reviewer is unavailable, review the diff in the main chat and report the
+independent review gap.
 
-[Official Codex customization guide](https://learn.chatgpt.com/docs/customization/overview)
+The project config declares OpenAI Docs MCP. From the repo root,
+`codex mcp list` checks registration. To check connectivity, use the docs
+search or fetch tool in a new chat. If it is unavailable, use the official
+documentation directly. Convex MCP is optional for live operations and is
+configured separately when the work requires it.
+[Codex customization](https://learn.chatgpt.com/docs/customization/overview)
 
 ## Quality checks
 
@@ -36,7 +42,19 @@ pnpm lint
 pnpm exec next typegen
 pnpm exec tsc --noEmit
 pnpm build
+git diff --check HEAD
 ```
 
-GitHub Actions runs these checks on pull requests and pushes to `main`.
-For changes to a user flow, also exercise the affected route in a browser.
+GitHub Actions runs lint, type generation, TypeScript, and the build on pushes
+to `main`. The CI build can run without Clerk or Convex credentials. Exercise
+authenticated flows separately with development credentials.
+
+Enable the repository's local pre-commit hook once per checkout after installing
+dependencies:
+
+```bash
+git config --local core.hooksPath .githooks
+```
+
+The hook checks staged changes for whitespace errors and lints the staged
+versions of changed JavaScript and TypeScript files.
