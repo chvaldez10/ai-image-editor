@@ -88,7 +88,7 @@ const Header = () => {
       <div className="mx-auto grid min-h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1.5 px-3 py-2 sm:gap-3 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-4">
         <Link
           href="/"
-          className="inline-flex min-h-11 min-w-0 items-center gap-1.5 justify-self-start rounded-xl text-xs leading-tight font-semibold tracking-tight outline-offset-2 transition-colors hover:text-foreground/75 focus-visible:outline-2 focus-visible:outline-ring sm:gap-2.5 sm:text-sm"
+          className="inline-flex min-h-11 min-w-0 items-center gap-1.5 justify-self-start rounded-xl text-xs/tight font-semibold tracking-tight outline-offset-2 transition-colors hover:text-foreground/75 focus-visible:outline-2 focus-visible:outline-ring sm:gap-2.5 sm:text-sm/tight"
         >
           <Image
             src="/logo.svg"

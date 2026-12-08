@@ -1,6 +1,6 @@
 # AI Image Generator
 
-Next.js App Router, React, strict TypeScript, pnpm, Tailwind, and shadcn/ui.
+Next.js App Router, React, strict TypeScript, pnpm, Tailwind CSS 4, and shadcn/ui.
 Clerk handles sign-in. Convex handles backend data. The current Convex client
 uses `ConvexProvider`, so verify Clerk identity reaches the backend before
 building on it.
@@ -38,6 +38,10 @@ flow.
   client boundaries for state, events, and browser APIs.
 - Validate external input and keep secrets server-side. Derive caller identity
   from trusted server auth and enforce ownership at the protected operation.
+- Use Tailwind CSS 4 with the CSS-first configuration in `src/app/globals.css`.
+  Prefer equivalent named utilities from Tailwind or imported stylesheets
+  before using arbitrary values or properties. For example, use
+  `motion-safe:repeat-2` from `tw-animate-css` for two animation iterations.
 - For UI changes, follow the existing tokens and primitives. Check visible focus,
   keyboard interaction, narrow layouts, and affected links and controls.
 - Use pnpm and update its lockfile when dependencies change. Follow the managed

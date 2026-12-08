@@ -5,28 +5,28 @@ import { useParallax } from "@/hooks/use-parallax";
 const shapes = [
   {
     id: 1,
-    size: "w-72 h-72",
+    size: "size-72",
     position: "top-20 left-10",
     gradient: "from-blue-500 to-purple-600",
     speed: 0.15,
   },
   {
     id: 2,
-    size: "w-96 h-96",
+    size: "size-96",
     position: "top-1/3 right-10",
     gradient: "from-cyan-400 to-blue-500",
     speed: 0.3,
   },
   {
     id: 3,
-    size: "w-64 h-64",
+    size: "size-64",
     position: "bottom-20 left-1/4",
     gradient: "from-purple-500 to-pink-500",
     speed: 0.45,
   },
   {
     id: 4,
-    size: "w-80 h-80",
+    size: "size-80",
     position: "bottom-1/3 right-1/4",
     gradient: "from-green-400 to-cyan-500",
     speed: 0.6,
@@ -41,7 +41,7 @@ export const FloatingShapes = () => {
       {shapes.map((shape) => (
         <div
           key={shape.id}
-          className={`absolute ${shape.size} ${shape.position} bg-linear-to-r ${shape.gradient} rounded-full blur-3xl opacity-20 motion-safe:animate-pulse motion-safe:[animation-iteration-count:2]`}
+          className={`absolute ${shape.size} ${shape.position} bg-linear-to-r ${shape.gradient} rounded-full blur-3xl opacity-20 motion-safe:animate-pulse motion-safe:repeat-2`}
           style={{
             transform: `translateY(${scrollY * shape.speed}px) rotate(${scrollY * 0.1}deg)`,
           }}
