@@ -21,8 +21,8 @@ when you intend to start both Next.js and the Convex development workflow.
 
 Open a new chat in the trusted repository. [AGENTS.md](AGENTS.md) carries the
 project rules and [engineering notes](docs/engineering-notes.md) hold durable
-decisions. Run `$verify-image-generator` for the
-[verification workflow](.agents/skills/verify-image-generator/SKILL.md).
+decisions. The [verification skill](.agents/skills/verify-image-generator/SKILL.md)
+is available on explicit request.
 Use the [custom reviewer](.codex/agents/image-generator-reviewer.toml) for a
 bounded independent diff review. The main chat owns fixes and evidence. If
 the reviewer is unavailable, review the diff in the main chat and report the
@@ -37,17 +37,19 @@ configured separately when the work requires it.
 
 ## Quality checks
 
+Run these static checks at the end of local work.
+
 ```bash
 pnpm lint
 pnpm exec next typegen
 pnpm exec tsc --noEmit
-pnpm build
 git diff --check HEAD
 ```
 
-GitHub Actions runs lint, type generation, TypeScript, and the build on pushes
-to `main`. The CI build can run without Clerk or Convex credentials. Exercise
-authenticated flows separately with development credentials.
+GitHub Actions runs lint, type generation, TypeScript, and the build on pull
+requests targeting `main` and on pushes to `main`. The CI build can run without
+Clerk or Convex credentials. Exercise authenticated flows separately with
+development credentials.
 
 Enable the repository's local pre-commit hook once per checkout after installing
 dependencies:
@@ -58,3 +60,20 @@ git config --local core.hooksPath .githooks
 
 The hook checks staged changes for whitespace errors and lints the staged
 versions of changed JavaScript and TypeScript files.
+
+### Homepage browser smoke test
+
+Use this on demand to check homepage layout, theme, fonts, or navigation in a
+browser. Set up the development Clerk keys described above and install
+Chromium once before running the suite.
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:smoke
+```
+
+The suite reuses the local Next.js server on port 3000 or starts one if needed.
+Its browser traffic is limited to the local app. It checks the dark palette,
+Inter, and header layout at eight widths from 320px to 1440px, plus keyboard
+and touch navigation. Desktop and mobile screenshots are saved as test
+attachments under `test-results/`.

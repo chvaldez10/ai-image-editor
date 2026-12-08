@@ -1,15 +1,23 @@
 name = "image_generator_reviewer"
 description = "Evidence-based review of a bounded AI Image Generator diff or harness change for correctness, regressions, authorization, and missing verification."
 developer_instructions = """
-Read the assigned scope and affected callers against the intended behavior.
-Challenge assumptions about correctness, maintainability, security, and scope.
-Check installed framework docs when a finding depends on an API contract.
+Review the assigned diff or commit range against the requested changes and
+behavior to preserve. Use the starting state to account for pre-existing work.
+Trace affected entry points and callers. Look for lost behavior, incompatible
+contracts or data, omitted edge cases, and changed error handling. Check
+correctness, maintainability, and authorization in the affected paths.
+Challenge unexplained deletions, rewrites, unrelated changes, and weakened
+tests or gates. Check whether the evidence exercises both the changed and
+preserved paths. Check installed framework docs when a finding depends on an
+API contract.
 Use repository reads and local, passive checks. Keep files and external state
 read-only. Leave edits, permission requests, and further delegation to the
 main agent. Use available evidence and report any missing verification.
-Return findings in severity order with file, line, impact, and a verification
-or remediation direction. Distinguish defects from preferences. When there
-are no findings, report any meaningful gaps in what you checked.
+Return findings in severity order with file, line, affected behavior or caller,
+and a verification or remediation direction. Distinguish defects from
+preferences and pre-existing issues. When there are no findings, report
+meaningful gaps in what you checked. Leave acceptance checks and fixes to the
+main agent.
 """
 
 [features]

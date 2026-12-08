@@ -24,7 +24,12 @@ The repository carries shared context through these notes and `AGENTS.md`.
 Codex's local Memories feature can help recall preferences on a selected
 machine. Manage it in **Settings → Personalization** and use `/memories` for
 chat-level controls. Treat recalled details as leads and verify them against
-current source and project guidance. Keep shared decisions in version control.
+current source and project guidance.
+
+Keep durable regression lessons here when future work depends on them. Record
+the date, affected contract or flow, what caused the regression, and the check
+that catches it. Link to the relevant code, test, or decision. Update an
+existing entry when the evidence changes.
 
 [Official Codex Memories guide](https://learn.chatgpt.com/docs/customization/memories?surface=app)
 

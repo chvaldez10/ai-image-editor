@@ -5,11 +5,33 @@ Clerk handles sign-in. Convex handles backend data. The current Convex client
 uses `ConvexProvider`, so verify Clerk identity reaches the backend before
 building on it.
 
+## Change safety
+
+Existing working behavior stays in place unless the user explicitly requests
+a behavior change. A working addition is incomplete if it breaks an existing
+flow.
+
+- Before a meaningful edit, inspect Git status, staged and unstaged changes,
+  and any relevant untracked files. Read the entry points and callers. Identify
+  the requested outcome, behavior to preserve, affected files and dependencies,
+  regression risks, and the checks that will cover them. A brief note is enough
+  for routine changes.
+- Prefer extending the current implementation. Preserve controls, links,
+  caller contracts, compatibility with existing data, edge cases, and error
+  handling. Trace the callers and purpose of unfamiliar code before deleting
+  or replacing it.
+- Keep edits within the request. Report unrelated findings and ask before
+  expanding scope. Build on in-progress work. Ask about overlapping edits only
+  when they conflict or materially affect the intended result.
+- Preserve existing staged and untracked work. If committing is requested,
+  stage only the intended paths or hunks. Use an isolated worktree when
+  switching baselines or branches would disturb active work. Get authorization
+  before discarding local work or rewriting shared history.
+
 ## Working in this repo
 
-- Inspect the working tree and read affected code before editing. Build on
-  in-progress work and ask only when edits conflict or intent materially affects
-  the result. Keep existing behavior, controls, and links unless the task changes them.
+- Use repository code, assets, and local tooling for design and verification.
+  External design tools and references require an explicit user request.
 - Keep routes and tokens in `src/app`, reusable primitives in `src/components/ui`,
   and backend operations in `convex/`. Reuse existing code and stable framework
   APIs before adding a helper or dependency. Prefer Server Components and use
@@ -26,11 +48,17 @@ building on it.
 
 - Keep routine work direct. For substantial design decisions, compare the
   simplest viable options first. For high-risk or requested independent review,
-  give `image_generator_reviewer` the intended behavior and a bounded diff.
-  Use the main agent or a separate validator for checks against acceptance
-  criteria. Give reviewers and validators distinct assignments.
-- Use `$verify-image-generator` for the checks affected by the change. Inspect
-  the final diff and report observed outcomes and any unverified behavior.
+  give `image_generator_reviewer` the bounded diff or commit range, expected
+  changes, behavior to preserve, and any pre-existing edits. Keep review
+  read-only. The main agent owns fixes and verifies acceptance and preservation
+  in the final version. If delegating verification, give it a separate
+  assignment. Give any parallel implementers non-overlapping file ownership.
+- Finish local work with the static checks in [Quality checks](README.md#quality-checks).
+  Run a local build, browser tests, or other runtime checks when the user
+  requests them. Invoke `$verify-image-generator` only on explicit request.
+  Inspect the final diff against the starting worktree for the requested
+  outcome, preserved behavior, and any weakened tests or gates. Report what
+  passed, failed, or remains unverified.
 - For backend changes, use the relevant Convex skill and read the
   [Convex tooling notes](docs/engineering-notes.md#agent-tooling). Keep Clerk
   unless the task changes providers. Use local fixtures or an authorized
