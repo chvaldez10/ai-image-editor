@@ -1,9 +1,11 @@
 "use client";
 
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { LayoutDashboard } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const homeLinks = [
   { href: "#features", label: "Features" },
@@ -49,17 +51,40 @@ const Header = () => {
         )}
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            className="hidden sm:inline-flex"
-            disabled
-          >
-            Sign In
-          </Button>
-          <Button type="button" variant="primary" disabled>
-            Get Started
-          </Button>
+          <Show when="signed-out">
+            <SignInButton mode="modal">
+              <Button
+                type="button"
+                variant="ghost"
+                className="hidden sm:inline-flex"
+              >
+                Sign In
+              </Button>
+            </SignInButton>
+            <SignUpButton mode="modal">
+              <Button type="button" variant="primary">
+                Get Started
+              </Button>
+            </SignUpButton>
+          </Show>
+          <Show when="signed-in">
+            <Link
+              href="/dashboard"
+              aria-label="Dashboard"
+              className={buttonVariants({
+                variant: "ghost",
+                className: "hidden sm:inline-flex",
+              })}
+            >
+              <LayoutDashboard aria-hidden="true" />
+              <span className="hidden md:inline">Dashboard</span>
+            </Link>
+            <UserButton
+              appearance={{
+                elements: { avatarBox: "size-8 rounded-lg border border-border" },
+              }}
+            />
+          </Show>
         </div>
       </div>
     </header>
