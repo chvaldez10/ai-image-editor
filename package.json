@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "convex dev --start \"pnpm run dev:next\"",
+    "dev": "concurrently --kill-others --success first --names convex,next \"convex dev\" \"pnpm run dev:next\"",
     "dev:next": "next dev",
     "build": "next build",
     "start": "next start",
@@ -29,6 +29,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "concurrently": "10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
