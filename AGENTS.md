@@ -16,7 +16,12 @@ Tailwind CSS, and shadcn/ui.
 - Prefer Server Components and native framework features. Use Client Components
   at boundaries that need state, event handlers, or browser APIs.
 - Keep changes focused and readable. Inspect existing implementations before
-  creating a helper or dependency. Remove temporary code and unused imports.
+  creating a helper or dependency. Clean up temporary code and unused imports
+  introduced by your changes.
+- For fixes, improvements, and other edits, preserve existing code and edit it
+  in place where possible. Keep existing links, controls, content, and unfinished
+  work. Ask before removing existing code or functionality unless the user has
+  already authorized the removal.
 - Use strict types and validate untrusted input. Keep secrets server-side and
   enforce authorization at the operation that reads or writes protected data.
 - Use accessible primitives and semantic tokens. Check keyboard interaction,
@@ -30,6 +35,7 @@ Tailwind CSS, and shadcn/ui.
 - `pnpm lint` runs ESLint.
 - `pnpm exec next typegen` followed by `pnpm exec tsc --noEmit` checks types.
 - `pnpm build` checks the production build.
+- Review the diff for unintended removals before handing off.
 - Run the checks affected by your patch and verify changed user flows in a
   browser. Record the checks that ran and any coverage gaps in the handoff.
 
