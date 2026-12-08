@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Image Generator
 
-## Getting Started
+## Local development
 
-First, run the development server:
+Use Node.js 24 and the pnpm version declared in `package.json`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The App Router entry point is
+`src/app/page.tsx`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Working with Codex
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Open a Codex chat in the repository. [AGENTS.md](AGENTS.md) gives agents the
+  project context and commands.
+- Run `$verify-image-generator` on a patch to follow the
+  [verification workflow](.agents/skills/verify-image-generator/SKILL.md).
+- For an independent pass, ask Codex to delegate the diff to
+  [image_generator_reviewer](.codex/agents/image-generator-reviewer.toml).
+  Give it the intended behavior and paths to review, then verify its findings
+  in the main chat.
+- The project config provides the read-only OpenAI Docs MCP server for
+  Codex documentation. Codex loads project config in trusted repositories.
+  From the repo root, run `codex mcp list` to check discovery.
+- Keep decisions and useful lessons in [engineering notes](docs/engineering-notes.md).
 
-## Learn More
+[Official Codex customization guide](https://learn.chatgpt.com/docs/customization/overview)
 
-To learn more about Next.js, take a look at the following resources:
+## Quality checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm lint
+pnpm exec next typegen
+pnpm exec tsc --noEmit
+pnpm build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+GitHub Actions runs these checks on pull requests and pushes to `main`.
+For changes to a user flow, also exercise the affected route in a browser.

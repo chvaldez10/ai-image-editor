@@ -1,3 +1,47 @@
+# AI Image Generator
+
+This is a small Next.js App Router app using React, strict TypeScript, pnpm,
+Tailwind CSS, and shadcn/ui.
+
+## Where to work
+
+- `src/app` owns routes, layouts, and global design tokens.
+- `src/components/ui` contains reusable primitives. Check the existing
+  components and tokens before adding new ones.
+- `src/components`, `src/hooks`, and `src/lib` hold shared UI, hooks, and
+  utilities. Keep feature-specific code with its owner.
+
+## Engineering rules
+
+- Prefer Server Components and native framework features. Use Client Components
+  at boundaries that need state, event handlers, or browser APIs.
+- Keep changes focused and readable. Inspect existing implementations before
+  creating a helper or dependency. Remove temporary code and unused imports.
+- Use strict types and validate untrusted input. Keep secrets server-side and
+  enforce authorization at the operation that reads or writes protected data.
+- Use accessible primitives and semantic tokens. Check keyboard interaction,
+  visible focus, and narrow layouts on the routes you change.
+- Use pnpm and include the lockfile when dependencies change. Verify version-sensitive
+  APIs against installed Next.js docs or the relevant official vendor docs.
+
+## Verification
+
+- `pnpm dev` runs the development server.
+- `pnpm lint` runs ESLint.
+- `pnpm exec next typegen` followed by `pnpm exec tsc --noEmit` checks types.
+- `pnpm build` checks the production build.
+- Run the checks affected by your patch and verify changed user flows in a
+  browser. Record the checks that ran and any coverage gaps in the handoff.
+
+## Agent tools
+
+- Use `$verify-image-generator` for the repository's verification workflow.
+- For independent review requested by the user, use
+  `image_generator_reviewer` and give it the intended behavior and diff scope.
+- Use the OpenAI Docs MCP server for current Codex guidance.
+- Read [engineering notes](docs/engineering-notes.md) before revisiting a
+  recorded decision. Add a note when a verified finding will help a future task.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
