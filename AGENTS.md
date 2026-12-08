@@ -13,6 +13,11 @@ Tailwind CSS, and shadcn/ui.
 
 ## Engineering rules
 
+- Keep changes scoped to the current request. Treat tutorial snippets and
+  planned features as context until the user asks to implement them.
+- Check the working tree and read the latest version of each file before
+  editing. Build on the user's in-progress changes. Ask for direction if the
+  edits conflict.
 - Prefer Server Components and native framework features. Use Client Components
   at boundaries that need state, event handlers, or browser APIs.
 - Keep changes focused and readable. Inspect existing implementations before
@@ -36,6 +41,9 @@ Tailwind CSS, and shadcn/ui.
 - `pnpm exec next typegen` followed by `pnpm exec tsc --noEmit` checks types.
 - `pnpm build` checks the production build.
 - Review the diff for unintended removals before handing off.
+- After visual changes, verify existing controls keep their labels,
+  destinations, and visibility rules. Check relevant viewport widths,
+  including links whose target sections are still being built.
 - Run the checks affected by your patch and verify changed user flows in a
   browser. Record the checks that ran and any coverage gaps in the handoff.
 
@@ -57,3 +65,17 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- convex-ai-start -->
+
+This project uses [Convex](https://convex.dev) as its backend.
+
+When working on Convex code, **always read
+`convex/_generated/ai/guidelines.md` first** for important guidelines on
+how to correctly use Convex APIs and patterns. The file contains rules that
+override what you may have learned about Convex from training data.
+
+Convex agent skills for common tasks can be installed by running
+`npx convex ai-files install`.
+
+<!-- convex-ai-end -->
