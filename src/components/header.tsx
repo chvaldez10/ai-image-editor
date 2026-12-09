@@ -1,11 +1,13 @@
 "use client";
 
-import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { SignInButton, SignUpButton, useAuth, UserButton } from "@clerk/nextjs";
+import { Authenticated, Unauthenticated } from "convex/react";
 import { ArrowUpRight, LayoutDashboard, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BarLoader } from "react-spinners";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,6 +15,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useStoreUserEffect } from "@/hooks/use-store-user-effect";
+
+const isConvexConfigured = Boolean(process.env.NEXT_PUBLIC_CONVEX_URL);
 
 const homeLinks = [
   { href: "#features", label: "Features" },
@@ -80,6 +85,88 @@ function HomeNavigation() {
   );
 }
 
+function AccountControls() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const signedOutControls = (
+    <>
+      <SignInButton mode="modal">
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-11 rounded-xl px-1.5 text-xs sm:px-3 sm:text-sm"
+        >
+          Sign In
+        </Button>
+      </SignInButton>
+      <SignUpButton mode="modal">
+        <Button
+          type="button"
+          variant="primary"
+          className="h-11 rounded-xl px-2 text-xs sm:px-3 sm:text-sm"
+        >
+          Get Started
+          <ArrowUpRight aria-hidden="true" className="hidden sm:block" />
+        </Button>
+      </SignUpButton>
+    </>
+  );
+  const signedInControls = (
+    <>
+      <Link
+        href="/dashboard"
+        aria-label="Dashboard"
+        className={buttonVariants({
+          variant: "ghost",
+          className: "size-11 rounded-xl md:w-auto md:px-3",
+        })}
+      >
+        <LayoutDashboard aria-hidden="true" />
+        <span className="hidden md:inline">Dashboard</span>
+      </Link>
+      <UserButton
+        appearance={{
+          elements: {
+            userButtonTrigger:
+              "size-11 justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring",
+            avatarBox: "size-8 rounded-lg border border-border",
+          },
+        }}
+      />
+    </>
+  );
+
+  return (
+    <div className="col-start-3 flex items-center gap-0.5 justify-self-end sm:gap-1.5">
+      {isConvexConfigured ? (
+        <>
+          <Unauthenticated>{signedOutControls}</Unauthenticated>
+          <Authenticated>{signedInControls}</Authenticated>
+        </>
+      ) : (
+        isLoaded && (isSignedIn ? signedInControls : signedOutControls)
+      )}
+    </div>
+  );
+}
+
+function AccountLoadingBar() {
+  const { isLoading } = useStoreUserEffect();
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
+      <span role="status" className="sr-only">
+        {isLoading ? "Loading account…" : ""}
+      </span>
+      <BarLoader
+        loading={isLoading}
+        width="95%"
+        color="#06b6d4"
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
 const Header = () => {
   const isHome = usePathname() === "/";
 
@@ -102,52 +189,9 @@ const Header = () => {
 
         {isHome && <HomeNavigation />}
 
-        <div className="col-start-3 flex items-center gap-0.5 justify-self-end sm:gap-1.5">
-          <Show when="signed-out">
-            <SignInButton mode="modal">
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-11 rounded-xl px-1.5 text-xs sm:px-3 sm:text-sm"
-              >
-                Sign In
-              </Button>
-            </SignInButton>
-            <SignUpButton mode="modal">
-              <Button
-                type="button"
-                variant="primary"
-                className="h-11 rounded-xl px-2 text-xs sm:px-3 sm:text-sm"
-              >
-                Get Started
-                <ArrowUpRight aria-hidden="true" className="hidden sm:block" />
-              </Button>
-            </SignUpButton>
-          </Show>
-          <Show when="signed-in">
-            <Link
-              href="/dashboard"
-              aria-label="Dashboard"
-              className={buttonVariants({
-                variant: "ghost",
-                className: "size-11 rounded-xl md:w-auto md:px-3",
-              })}
-            >
-              <LayoutDashboard aria-hidden="true" />
-              <span className="hidden md:inline">Dashboard</span>
-            </Link>
-            <UserButton
-              appearance={{
-                elements: {
-                  userButtonTrigger:
-                    "size-11 justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring",
-                  avatarBox: "size-8 rounded-lg border border-border",
-                },
-              }}
-            />
-          </Show>
-        </div>
+        <AccountControls />
       </div>
+      {isConvexConfigured && <AccountLoadingBar />}
     </header>
   );
 };
