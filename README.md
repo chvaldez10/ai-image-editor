@@ -37,7 +37,8 @@ configured separately when the work requires it.
 
 ## Quality checks
 
-Run these static checks at the end of local work.
+Run these static checks at the end of local work. Lint uses Oxlint and
+`tsc` is the TypeScript 7 compiler.
 
 ```bash
 pnpm lint
@@ -58,8 +59,8 @@ dependencies:
 git config --local core.hooksPath .githooks
 ```
 
-The hook checks staged changes for whitespace errors and lints the staged
-versions of changed JavaScript and TypeScript files.
+The hook checks staged changes for whitespace errors and uses Oxlint on the
+staged versions of changed JavaScript and TypeScript files.
 
 ### Homepage browser smoke test
 

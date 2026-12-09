@@ -1,6 +1,6 @@
 # AI Image Generator
 
-Next.js App Router, React, strict TypeScript, pnpm, Tailwind CSS 4, and shadcn/ui.
+Next.js App Router, React, strict TypeScript 7, pnpm, Tailwind CSS 4, and shadcn/ui.
 Clerk handles sign-in. Convex handles backend data. The current Convex client
 uses `ConvexProvider`, so verify Clerk identity reaches the backend before
 building on it.

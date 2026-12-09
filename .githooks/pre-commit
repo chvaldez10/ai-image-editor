@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 
 const { execFileSync } = require("node:child_process");
+const { copyFileSync, existsSync, mkdtempSync, realpathSync, rmSync, symlinkSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const { dirname, join, resolve } = require("node:path");
 
-async function checkStagedFiles() {
+function checkStagedFiles() {
   execFileSync("git", ["diff", "--cached", "--check"], { stdio: "inherit" });
 
   const paths = execFileSync(
@@ -15,24 +18,35 @@ async function checkStagedFiles() {
 
   if (paths.length === 0) return;
 
-  const { ESLint } = require("eslint");
-  const eslint = new ESLint();
-  const results = [];
-
-  for (const file of paths) {
-    const stagedSource = execFileSync("git", ["cat-file", "blob", ":" + file], {
-      encoding: "utf8",
+  const oxlintPackage = require.resolve("oxlint/package.json");
+  const oxlint = join(dirname(oxlintPackage), require(oxlintPackage).bin.oxlint);
+  // Oxlint reads from disk. An index snapshot also gives project-aware rules
+  // the staged config and routes while leaving partially staged files alone.
+  const snapshot = mkdtempSync(join(realpathSync(tmpdir()), "ai-image-lint-"));
+  try {
+    const prefix = snapshot.replaceAll("\\", "/") + "/";
+    execFileSync("git", ["checkout-index", "--all", "--prefix=" + prefix], {
+      stdio: "inherit",
     });
-    results.push(...await eslint.lintText(stagedSource, { filePath: file }));
+    const config = join(snapshot, ".oxlintrc.json");
+    if (!existsSync(config)) copyFileSync(".oxlintrc.json", config);
+    symlinkSync(
+      resolve(__dirname, "../node_modules"),
+      join(snapshot, "node_modules"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    execFileSync(process.execPath, [oxlint, "--no-error-on-unmatched-pattern", "--", ...paths], {
+      cwd: snapshot,
+      stdio: "inherit",
+    });
+  } finally {
+    rmSync(snapshot, { recursive: true, force: true });
   }
-
-  const formatter = await eslint.loadFormatter("stylish");
-  const output = await formatter.format(results);
-  if (output) process.stdout.write(output);
-  if (results.some((result) => result.errorCount > 0)) process.exitCode = 1;
 }
 
-checkStagedFiles().catch((error) => {
+try {
+  checkStagedFiles();
+} catch (error) {
   console.error(error.message);
   process.exitCode = 1;
-});
+}
